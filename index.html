@@ -1,1 +1,163 @@
 
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIBRA7 PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090817;color:white;font-family:Arial,sans-serif}
+header{background:#17102d;padding:22px 16px;border-bottom:2px solid #873cff}
+header h1{color:#b77aff;margin:0}
+header p{color:#aaa;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}
+h2{color:#c49aff}
+.card{background:#19152d;border:1px solid #493078;border-radius:14px;padding:15px;margin:12px 0}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game{background:#292044;border:1px solid #6843a0;color:white;padding:13px;border-radius:10px;text-align:center}
+button{background:#873cff;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;margin:4px}
+input,select{width:100%;padding:12px;margin:7px 0;background:#100d20;color:white;border:1px solid #65439a;border-radius:8px}
+.result{color:#72f0a5;font-size:18px;font-weight:bold}
+.small{font-size:12px;color:#aaa}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav button{flex:1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>VIBRA7 PRO</h1>
+<p>Votre espace de statistiques et de prédictions</p>
+</header>
+<main>
+<div class="card">
+<h2>Bienvenue sur VIBRA7 PRO</h2>
+<p>Analysez les jeux et consultez vos estimations.</p>
+<p class="small">Version 1.0 - Prototype</p>
+</div>
+
+<nav>
+<button onclick="show('accueil')">Accueil</button>
+<button onclick="show('jeux')">15 Jeux</button>
+<button onclick="show('analyse')">Analyse</button>
+<button onclick="show('historique')">Historique</button>
+</nav>
+
+<section id="accueil">
+<div class="card">
+<h2>Tableau de bord</h2>
+<p>Jeux disponibles : <b>15</b></p>
+<p>Analyses enregistrées : <b id="count">0</b></p>
+<p>Accès : <b>Version démo</b></p>
+</div>
+<div class="card">
+<h2>Comment utiliser le robot ?</h2>
+<p>1. Choisissez un jeu.</p>
+<p>2. Ouvrez l'espace Analyse.</p>
+<p>3. Saisissez vos observations.</p>
+<p>4. Consultez le résultat indicatif.</p>
+</div>
+</section>
+
+<section id="jeux" class="hidden">
+<div class="card">
+<h2>Nos 15 jeux</h2>
+<div class="games" id="games"></div>
+</div>
+</section>
+
+<section id="analyse" class="hidden">
+<div class="card">
+<h2>Nouvelle analyse</h2>
+<label>Choisir un jeu</label>
+<select id="gameSelect"></select>
+<label>Dernière observation (facultatif)</label>
+<input id="observation" placeholder="Exemple : 2.45">
+<button onclick="analyze()">Lancer l'analyse</button>
+<div id="output"></div>
+<p class="small">Les estimations sont expérimentales et ne garantissent aucun résultat. Ne misez pas d'argent sur cette base.</p>
+</div>
+</section>
+
+<section id="historique" class="hidden">
+<div class="card">
+<h2>Historique des analyses</h2>
+<div id="history">Aucune analyse enregistrée.</div>
+<button onclick="clearHistory()">Effacer l'historique</button>
+</div>
+</section>
+
+<div class="card">
+<p class="small">VIBRA7 PRO - Outil expérimental d'information. Les résultats des jeux sont aléatoires et ne peuvent pas être prédits avec certitude.</p>
+</div>
+</main>
+
+<script>
+const names=[
+"Lucky Jet","Mines","Aviator","Mini Classic","Crash",
+"Plinko","Dice","Roulette","Keno","Limbo",
+"Hi-Lo","Baccarat","Blackjack","Penalty","Goal"
+];
+
+const games=document.getElementById("games");
+const select=document.getElementById("gameSelect");
+
+names.forEach(name=>{
+let b=document.createElement("button");
+b.className="game";
+b.textContent=name;
+b.onclick=()=>{
+select.value=name;
+show("analyse");
+};
+games.appendChild(b);
+let o=document.createElement("option");
+o.value=name;
+o.textContent=name;
+select.appendChild(o);
+});
+
+function show(id){
+["accueil","jeux","analyse","historique"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
+document.getElementById(id).classList.remove("hidden");
+}
+
+let history=[];
+function analyze(){
+let game=select.value;
+let observation=document.getElementById("observation").value.trim();
+if(observation && !/^[0-9.,]+$/.test(observation)){
+alert("Entre une observation numérique valide.");
+return;
+}
+let item={
+game:game,
+observation:observation||"Non renseignée",
+date:new Date().toLocaleString("fr-FR")
+};
+history.unshift(item);
+document.getElementById("count").textContent=history.length;
+document.getElementById("output").innerHTML=
+'<p class="result">Analyse enregistrée</p>'+
+'<p>Jeu : '+game+'</p>'+
+'<p>Observation : '+item.observation+'</p>'+
+'<p>Cette version ne calcule pas encore de prédiction fiable.</p>';
+renderHistory();
+}
+
+function renderHistory(){
+document.getElementById("history").innerHTML=history.length?
+history.map(x=>'<div class="card"><b>'+x.game+'</b><p>'+x.date+'</p><p>Observation : '+x.observation+'</p></div>').join(""):"Aucune analyse enregistrée.";
+}
+function clearHistory(){
+history=[];
+document.getElementById("count").textContent=0;
+renderHistory();
+}
+</script>
+</body>
+</html>
